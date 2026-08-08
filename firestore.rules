@@ -1,0 +1,125 @@
+rules_version = '2';
+
+/*
+ * SafeCircle Firestore security rules.
+ *
+ * Design rule: a user's ROLE lives in their /users/{uid} document and nowhere
+ * else. Roles are never derived from the email address, because Firebase Auth
+ * lets anyone self-register with any address they control the mailbox for —
+ * so an email-derived role would let a stranger sign up as
+ * "admin@..." and grant themselves administrator rights.
+ *
+ * Only an existing admin can set or change a role (see the /users update rule,
+ * which blocks self-edits of `role` and `status`). The single exception is
+ * BOOTSTRAP_ADMIN, which exists so the very first admin account can be seeded
+ * on a fresh project; after that it can be removed.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Seed account for a fresh deployment. Change this to your own address.
+    function bootstrapAdminEmail() {
+      return "admin@safecircle.lk";
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return signedIn()
+        && request.auth.token.email != null
+        && string(request.auth.token.email).lower() == bootstrapAdminEmail();
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // An account can be deactivated by an admin without being deleted; a
+    // deactivated profile keeps its role but loses all access.
+    function activeRole() {
+      return hasProfile() && string(profile().status).lower() == "active"
+        ? string(profile().role).lower()
+        : "";
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || activeRole() == "admin";
+    }
+
+    function isDispatcher() {
+      return activeRole() == "dispatcher";
+    }
+
+    function isParamedic() {
+      return activeRole() == "paramedic";
+    }
+
+    // Staff who coordinate response and may therefore see every incident.
+    function isOperationalStaff() {
+      return isAdmin() || isDispatcher() || isParamedic();
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin() || isDispatcher();
+
+      // Self-registration is always a plain reporter. Anything else must be
+      // created by an admin.
+      allow create: if isAdmin()
+        || (
+          isOwner(userId)
+          && request.auth.token.email != null
+          && string(request.resource.data.email).lower()
+             == string(request.auth.token.email).lower()
+          && string(request.resource.data.role).lower() == "reporter"
+          && string(request.resource.data.status).lower() == "active"
+        );
+
+      // Users may edit their own details but never their own role or status —
+      // that is what stops privilege escalation from the profile page.
+      allow update: if isAdmin()
+        || (
+          isOwner(userId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            "role",
+            "status",
+            "uid",
+            "createdAt"
+          ])
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    match /Incidents/{incidentId} {
+      allow get, list: if isOperationalStaff()
+        || (signedIn() && resource.data.reporterId == request.auth.uid)
+        || (signedIn() && resource.data.assignedUserId == request.auth.uid);
+
+      // A reporter can only file an incident in their own name.
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid;
+
+      allow update: if isOperationalStaff()
+        || (signedIn() && resource.data.reporterId == request.auth.uid);
+
+      allow delete: if isAdmin();
+    }
+
+    // Anything not matched above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

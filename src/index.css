@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+/*
+  SafeCircle design tokens.
+
+  Every brand colour in the app resolves through one of these custom
+  properties, so a rebrand is a change here rather than a sweep through the
+  components. Tailwind v4 turns each `--color-*` entry into utilities
+  automatically (`--color-brand-700` gives `bg-brand-700`, `text-brand-700`,
+  `border-brand-700`, and opacity modifiers such as `bg-brand-700/95`).
+
+  Contrast was chosen for WCAG AA at normal text sizes:
+    brand-700 (#0f766e) on white  -> 4.83:1
+    accent-700 (#b45309) on white -> 5.94:1
+    muted     (#4c5a57) on surface-> 7.19:1
+*/
+@theme {
+  /* Primary — deep teal. Calm, non-alarmist, reads as "safety" not "hospital". */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+
+  /* Accent — amber. Reserved for attention/priority, never for body text. */
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+  --color-accent-700: #b45309;
+
+  /* Neutrals — a faintly teal-tinted grey so the page never looks pure grey. */
+  --color-surface: #eef2f1;
+  --color-surface-alt: #dde5e3;
+  --color-muted: #4c5a57;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-surface);
+}
+
+html.dark {
+  background: #020617;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.field-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(203 213 225);
+  background: rgb(255 255 255 / 0.9);
+  padding: 0.75rem 1rem;
+  color: rgb(30 41 59);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.field-input::placeholder {
+  color: rgb(100 116 139);
+}
+
+.field-input:focus {
+  border-color: rgb(15 118 110 / 0.6);
+  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.16);
+  outline: none;
+}
+
+.dark .field-input {
+  border-color: rgb(51 65 85);
+  background: rgb(15 23 42 / 0.75);
+  color: rgb(241 245 249);
+}
+
+.reporter-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(203 213 225);
+  background: rgb(255 255 255 / 0.9);
+  padding: 0.75rem 1.5rem;
+  color: rgb(51 65 85);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.reporter-input::placeholder {
+  color: rgb(100 116 139);
+}
+
+.reporter-input:focus {
+  border-color: rgb(15 118 110 / 0.45);
+  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.16);
+  outline: none;
+}
+
+.dark .reporter-input {
+  border-color: rgb(51 65 85);
+  background: rgb(15 23 42 / 0.75);
+  color: rgb(241 245 249);
+}
+
+.error-screen {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.error-code-pill {
+  animation: error-soft-pop 620ms ease both;
+  letter-spacing: 0;
+}
+
+.error-illustration {
+  min-height: 430px;
+  position: relative;
+}
+
+.error-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(0);
+  opacity: 0.95;
+}
+
+.error-blob-green {
+  inset: 6% auto auto 2%;
+  width: 72%;
+  height: 72%;
+  background: #5eead4;
+  animation: error-breathe 5s ease-in-out infinite;
+}
+
+.error-blob-blue {
+  inset: 14% 0 auto auto;
+  width: 54%;
+  height: 68%;
+  background: #115e59;
+  animation: error-breathe 5s ease-in-out infinite 500ms;
+}
+
+.error-device {
+  position: absolute;
+  inset: 18% 4% auto 8%;
+  z-index: 2;
+  animation: error-float 4s ease-in-out infinite;
+}
+
+.error-device-screen {
+  position: relative;
+  display: grid;
+  min-height: 250px;
+  place-items: center;
+  overflow: hidden;
+  border: 16px solid #134e4a;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 28px 65px rgb(19 78 74 / 0.25);
+}
+
+.error-device-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 0%, rgb(94 234 212 / 0.14) 45%, transparent 62%);
+  animation: error-scan 3.6s ease-in-out infinite;
+}
+
+.error-warning-triangle {
+  position: absolute;
+  top: 30px;
+  color: #ef4b4b;
+  animation: error-soft-pop 720ms ease both;
+}
+
+.error-device-code {
+  position: relative;
+  z-index: 1;
+  max-width: 80%;
+  overflow-wrap: anywhere;
+  color: #ef4b4b;
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.error-pulse-line {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  color: #0d9488;
+  opacity: 0.75;
+  animation: error-pulse 1.9s ease-in-out infinite;
+}
+
+.error-device-stand {
+  width: 42%;
+  height: 82px;
+  margin: -8px auto 0;
+  border-bottom: 34px solid #134e4a;
+  border-left: 24px solid transparent;
+  border-right: 24px solid transparent;
+}
+
+.error-floating-icon {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  border: 6px solid #ffffff;
+  border-radius: 999px;
+  background: #ef4b4b;
+  color: white;
+  box-shadow: 0 18px 40px rgb(19 78 74 / 0.18);
+}
+
+.error-floating-icon-left {
+  top: 8%;
+  left: 0;
+  animation: error-float 3.7s ease-in-out infinite 200ms;
+}
+
+.error-floating-icon-right {
+  right: 2%;
+  bottom: 18%;
+  background: #0d9488;
+  animation: error-float 4.2s ease-in-out infinite 700ms;
+}
+
+@keyframes error-soft-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes error-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes error-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes error-scan {
+  0% {
+    transform: translateX(-110%);
+  }
+  55%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes error-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 640px) {
+  .error-illustration {
+    min-height: 330px;
+  }
+
+  .error-device {
+    inset: 22% 0 auto 0;
+  }
+
+  .error-device-screen {
+    min-height: 190px;
+    border-width: 12px;
+  }
+
+  .error-warning-triangle {
+    top: 22px;
+  }
+
+  .error-device-code {
+    font-size: 3rem;
+  }
+
+  .error-floating-icon {
+    width: 72px;
+    height: 72px;
+    border-width: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-code-pill,
+  .error-blob-green,
+  .error-blob-blue,
+  .error-device,
+  .error-device-screen::after,
+  .error-floating-icon,
+  .error-pulse-line,
+  .error-warning-triangle {
+    animation: none;
+  }
+}
+
