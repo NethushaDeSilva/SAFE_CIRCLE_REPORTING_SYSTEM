@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { useNavigate } from "react-router-dom";
 import { LocateFixed, RotateCcw, Send } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
@@ -121,7 +122,7 @@ export default function ReportIncidentPage() {
       await notifyUser(appConfig.brand.name, "Incident submitted successfully.");
       navigate("/reporter/my-reports", { replace: true });
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setSubmitting(false);
     }

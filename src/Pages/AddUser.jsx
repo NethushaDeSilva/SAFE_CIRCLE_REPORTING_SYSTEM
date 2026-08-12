@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { RotateCcw, UserPlus } from "lucide-react";
 import { useApp } from "../Context/AppContextBase";
 import { useDateTimeLimits } from "../hooks/useDateTimeLimits";
@@ -59,7 +60,7 @@ export default function AddUser() {
       setForm(EMPTY_FORM);
       await notifyUser(appConfig.brand.name, "User created successfully.");
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

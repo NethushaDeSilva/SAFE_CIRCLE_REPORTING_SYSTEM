@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { useApp } from "../Context/AppContextBase";
@@ -29,7 +30,7 @@ export default function LoginPage() {
       const profile = await login(form.email.trim(), form.password);
       navigate(`/${normalizeRole(profile.role)}`, { replace: true });
     } catch (error) {
-      setErrorMsg(error.code === "auth/invalid-credential" ? "Invalid email or password." : error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

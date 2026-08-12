@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import SummaryCard from "../Components/SummaryCard";
+import { SummaryCardSkeleton, TableSkeleton } from "../Components/Skeleton";
 import ReporterStatusBadge from "../Components/ReporterStatusBadge";
 import { useApp } from "../Context/AppContextBase";
 import { useIncidents } from "../hooks/useIncidents";
@@ -36,10 +37,16 @@ export default function ReporterDashboard() {
       </header>
 
       <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard title="Total Incidents" value={loading ? "..." : stats.total} />
-        <SummaryCard title="notAssigned Incidents" value={loading ? "..." : stats.notAssigned} tone="warning" />
-        <SummaryCard title="Active Incidents" value={loading ? "..." : stats.active} tone="danger" />
-        <SummaryCard title="Resolved Incidents" value={loading ? "..." : stats.resolved} tone="success" />
+        {loading ? (
+          Array.from({ length: 4 }, (_, index) => <SummaryCardSkeleton key={index} />)
+        ) : (
+          <>
+            <SummaryCard title="Total reports" value={stats.total} />
+            <SummaryCard title="Awaiting assignment" value={stats.notAssigned} tone="warning" />
+            <SummaryCard title="Active" value={stats.active} tone="danger" />
+            <SummaryCard title="Resolved" value={stats.resolved} tone="success" />
+          </>
+        )}
       </section>
 
       <section className="overflow-hidden rounded-lg border border-white/60 bg-white shadow-xl dark:border-white/10 dark:bg-slate-900">
@@ -54,7 +61,7 @@ export default function ReporterDashboard() {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center font-bold text-slate-500">Loading incidents...</div>
+          <TableSkeleton rows={3} />
         ) : recent.length === 0 ? (
           <div className="p-12 text-center">
             <p className="font-black text-slate-700 dark:text-slate-200">No incidents reported yet.</p>

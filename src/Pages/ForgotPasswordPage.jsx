@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { Link } from "react-router-dom";
 import { MailCheck } from "lucide-react";
 import { useApp } from "../Context/AppContextBase";
@@ -22,7 +23,7 @@ export default function ForgotPasswordPage() {
       setSuccess(true);
       await notifyUser(appConfig.brand.name, "Password reset email sent.");
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

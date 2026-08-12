@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { Save, RotateCcw } from "lucide-react";
@@ -77,7 +78,7 @@ export default function ReporterProfilePage() {
       setMessage("Profile updated successfully.");
       await notifyUser(appConfig.brand.name, "Profile updated successfully.");
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setSaving(false);
     }

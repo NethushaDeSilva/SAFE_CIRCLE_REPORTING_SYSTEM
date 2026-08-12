@@ -47,9 +47,14 @@ service cloud.firestore {
 
     // An account can be deactivated by an admin without being deleted; a
     // deactivated profile keeps its role but loses all access.
+    //
+    // Fields are read with get(key, default) rather than profile().status,
+    // because reading a field that does not exist raises an error, and a rule
+    // that errors is treated as denied. A document missing `status` would then
+    // be locked out with no way to tell that from a genuine permission refusal.
     function activeRole() {
-      return hasProfile() && string(profile().status).lower() == "active"
-        ? string(profile().role).lower()
+      return hasProfile() && string(profile().get("status", "")).lower() == "active"
+        ? string(profile().get("role", "")).lower()
         : "";
     }
 

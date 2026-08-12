@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import SummaryCard from "../Components/SummaryCard";
+import { SummaryCardSkeleton } from "../Components/Skeleton";
 import ReporterStatusBadge from "../Components/ReporterStatusBadge";
 import { useApp } from "../Context/AppContextBase";
 import { useIncidents } from "../hooks/useIncidents";
@@ -73,10 +74,16 @@ export default function DispatcherDashboard() {
       </header>
 
       <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard title="Total Incidents" value={loading ? "..." : stats.total} />
-        <SummaryCard title="Active Incidents" value={loading ? "..." : stats.active} tone="danger" />
-        <SummaryCard title="Resolved Incidents" value={loading ? "..." : stats.resolved} tone="success" />
-        <SummaryCard title="High-priority Incidents" value={loading ? "..." : stats.highPriority} tone="warning" />
+        {loading ? (
+          Array.from({ length: 4 }, (_, index) => <SummaryCardSkeleton key={index} />)
+        ) : (
+          <>
+            <SummaryCard title="Total incidents" value={stats.total} />
+            <SummaryCard title="Active" value={stats.active} tone="danger" />
+            <SummaryCard title="Resolved" value={stats.resolved} tone="success" />
+            <SummaryCard title="High priority" value={stats.highPriority} tone="warning" />
+          </>
+        )}
       </section>
 
       {error && <p className="mb-6 rounded-lg bg-rose-50 p-4 font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}

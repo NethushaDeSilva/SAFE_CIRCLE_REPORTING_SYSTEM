@@ -16,20 +16,19 @@ export default function ParamedicDashboard() {
   const [savingStatus, setSavingStatus] = useState("");
   const [statusError, setStatusError] = useState("");
 
-  const paramedicUnitIds = useMemo(
-    () => getParamedicUnitIds(profile, appConfig.responseUnits),
-    [appConfig.responseUnits, profile]
-  );
+  // An admin attaches a paramedic to one response unit, stored as
+  // responseUnitId on their user document. When a dispatcher assigns an
+  // incident it stamps the same unit id onto the incident as assignedUnitId.
+  // A mission therefore belongs to this paramedic when the two ids match.
+  const myUnitId = safeDisplayText(profile?.responseUnitId);
+  const myUnit = appConfig.responseUnits.find((unit) => unit.id === myUnitId);
 
-  const assignedIncidents = useMemo(
-    () =>
-      incidents.filter(
-        (incident) =>
-          hasAssignedUnit(incident) &&
-          matchesParamedicUnit(incident, paramedicUnitIds, appConfig.responseUnits)
-      ),
-    [appConfig.responseUnits, incidents, paramedicUnitIds]
-  );
+  const assignedIncidents = useMemo(() => {
+    if (!myUnitId) return [];
+    return incidents.filter(
+      (incident) => safeDisplayText(incident.assignedUnitId) === myUnitId
+    );
+  }, [incidents, myUnitId]);
   const currentIncident = useMemo(() => assignedIncidents[0] || null, [assignedIncidents]);
 
   async function updateIncidentStatus(status) {
@@ -89,12 +88,14 @@ export default function ParamedicDashboard() {
     "Contact not recorded";
   const priority = safeDisplayText(currentIncident?.priority) || "Medium";
   const isInProgress = currentIncident?.status === "In Progress";
-  const watchingUnit = getWatchingUnitLabel(paramedicUnitIds, appConfig.responseUnits);
-  const queueLabel = assignedIncidents.length
-    ? `${assignedIncidents.length} active mission${assignedIncidents.length === 1 ? "" : "s"} in queue`
-    : error
-      ? "Incident feed blocked"
-      : "No active mission in queue";
+  const watchingUnit = myUnit?.name || "No unit assigned";
+  const queueLabel = !myUnitId
+    ? "No response unit is set on this account. Ask an admin to assign one."
+    : assignedIncidents.length
+      ? `${assignedIncidents.length} active mission${assignedIncidents.length === 1 ? "" : "s"} in queue`
+      : error
+        ? "Incident feed blocked"
+        : "No active mission in queue";
 
   return (
     <main className="grid min-h-screen place-items-center bg-surface px-4 py-8 dark:bg-slate-950">
@@ -211,107 +212,6 @@ function MissionRow({ icon, label, value }) {
       </span>
     </div>
   );
-}
-
-function hasAssignedUnit(incident) {
-  return Boolean(
-    safeDisplayText(incident?.assignedUnitId) ||
-      safeDisplayText(incident?.assigned) ||
-      safeDisplayText(incident?.assignedUnitType)
-  );
-}
-
-function matchesParamedicUnit(incident, paramedicUnitIds, responseUnits) {
-  if (paramedicUnitIds.length === 0) return true;
-
-  const assignedValues = [
-    incident?.assignedUnitId,
-    incident?.assigned,
-    incident?.assignedUnitName,
-    incident?.assignedUnitType,
-    incident?.responseUnitId,
-    incident?.unitId,
-    incident?.unit,
-  ];
-
-  return paramedicUnitIds.some((unitId) => {
-    const unit = responseUnits.find((item) => item.id === unitId);
-    if (!unit) return false;
-    return assignedValues.some((value) => valueMatchesUnit(value, unit));
-  });
-}
-
-function getParamedicUnitIds(profile, responseUnits) {
-  const explicitValues = [
-    profile?.responseUnitId,
-    profile?.responseUnitName,
-    profile?.assignedUnitId,
-    profile?.assignedUnit,
-    profile?.assigned,
-    profile?.unitId,
-    profile?.unit,
-    profile?.unitName,
-  ].flatMap((value) => (Array.isArray(value) ? value : [value]));
-  const explicitMatches = explicitValues
-    .map(safeDisplayText)
-    .filter(Boolean)
-    .flatMap((value) =>
-      responseUnits.filter((unit) => valueMatchesUnit(value, unit)).map((unit) => unit.id)
-    );
-
-  if (explicitMatches.length > 0) return [...new Set(explicitMatches)];
-
-  const hint = `${profile?.email || ""} ${profile?.fullName || ""}`.toLowerCase();
-  const numberMatch = hint.match(/\b(?:unit|paramedic|ambulance|amb|medic)?[-_\s]*(\d{1,2})\b/);
-  if (!numberMatch) return [];
-
-  const unitNumber = numberMatch[1].padStart(2, "0");
-  return responseUnits
-    .filter((unit) => `${unit.id} ${unit.name}`.toLowerCase().includes(unitNumber))
-    .map((unit) => unit.id);
-}
-
-function getWatchingUnitLabel(paramedicUnitIds, responseUnits) {
-  if (paramedicUnitIds.length === 0) return "All assigned units";
-
-  const unitNames = paramedicUnitIds
-    .map((unitId) => responseUnits.find((unit) => unit.id === unitId)?.name)
-    .filter(Boolean)
-    .join(", ");
-
-  return unitNames || "Configured unit unavailable";
-}
-
-function valueMatchesUnit(value, unit) {
-  const normalizedValue = normalizeMatchText(value);
-  if (!normalizedValue) return false;
-
-  const unitValues = [unit.id, unit.name, unit.type, unit.base].map(normalizeMatchText).filter(Boolean);
-  if (unitValues.some((unitValue) => unitValue === normalizedValue)) return true;
-
-  const compactValue = compactMatchText(value);
-  if (compactValue && unitValues.some((unitValue) => compactMatchText(unitValue) === compactValue)) return true;
-
-  const unitNumber = extractUnitNumber(value);
-  if (!unitNumber) return false;
-
-  return unitValues.some((unitValue) => extractUnitNumber(unitValue) === unitNumber);
-}
-
-function extractUnitNumber(value) {
-  const match = normalizeMatchText(value).match(/\b0?(\d{1,2})\b/);
-  return match ? match[1].padStart(2, "0") : "";
-}
-
-function normalizeMatchText(value) {
-  return safeDisplayText(value)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function compactMatchText(value) {
-  return normalizeMatchText(value).replaceAll(" ", "");
 }
 
 function safeDisplayText(value) {

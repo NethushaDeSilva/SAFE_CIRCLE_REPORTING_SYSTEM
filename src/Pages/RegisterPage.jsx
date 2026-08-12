@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../utils/errorMessages";
 import { Link, useNavigate } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import { useApp } from "../Context/AppContextBase";
@@ -54,7 +55,7 @@ export default function RegisterPage() {
     try {
       assertValidNic(form.nic);
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
       return;
     }
 
@@ -65,7 +66,7 @@ export default function RegisterPage() {
       await notifyUser(appConfig.brand.name, "Registration Successful");
       navigate("/reporter", { replace: true });
     } catch (error) {
-      setErrorMsg(error.message);
+      setErrorMsg(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

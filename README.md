@@ -34,8 +34,9 @@ users and produce reports.
   rules.
 - **Installable PWA** — service worker, web app manifest, and an install button that
   appears when the browser reports the app is installable.
-- **Offline shell** — the app opens without a network connection and explains that it is
-  offline rather than showing a browser error page.
+- **Offline shell** — the app opens without a network connection, and a banner explains
+  that reports cannot be sent until the connection returns.
+- **Skeleton loaders** — placeholder shapes while data loads, so the layout does not jump.
 - **Device APIs** — geolocation to tag an incident with its coordinates, and web
   notifications to confirm a report was filed.
 - **Light / dark / system theme** — follows the OS preference by default.
@@ -150,6 +151,9 @@ failing later with a confusing authentication message.
 | `imageUrls`                  | array     | Cloudinary delivery URLs                     |
 | `statusHistory`              | array     | append-only audit trail                      |
 | `createdAt`, `updatedAt`     | timestamp |                                              |
+
+> The security model — how roles are enforced, what the rules allow, and the known
+> limitations — is documented in [SECURITY.md](SECURITY.md).
 
 ## Roles and access
 

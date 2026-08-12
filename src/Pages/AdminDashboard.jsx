@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import SummaryCard from "../Components/SummaryCard";
+import { SummaryCardSkeleton } from "../Components/Skeleton";
 import ReporterStatusBadge from "../Components/ReporterStatusBadge";
 import { useApp } from "../Context/AppContextBase";
 import { useIncidents } from "../hooks/useIncidents";
@@ -31,10 +32,16 @@ export default function AdminDashboard() {
       </header>
 
       <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard title="Total Incidents" value={loading ? "..." : stats.total} />
-        <SummaryCard title="Active Incidents" value={loading ? "..." : stats.active} tone="danger" />
-        <SummaryCard title="High-priority Incidents" value={loading ? "..." : stats.highPriority} tone="warning" />
-        <SummaryCard title="Resolved Incidents" value={loading ? "..." : stats.resolved} tone="success" />
+        {loading ? (
+          Array.from({ length: 4 }, (_, index) => <SummaryCardSkeleton key={index} />)
+        ) : (
+          <>
+            <SummaryCard title="Total incidents" value={stats.total} />
+            <SummaryCard title="Active" value={stats.active} tone="danger" />
+            <SummaryCard title="High priority" value={stats.highPriority} tone="warning" />
+            <SummaryCard title="Resolved" value={stats.resolved} tone="success" />
+          </>
+        )}
       </section>
 
       <section className="overflow-hidden rounded-lg border border-white/60 bg-white shadow-xl dark:border-white/10 dark:bg-slate-900">
