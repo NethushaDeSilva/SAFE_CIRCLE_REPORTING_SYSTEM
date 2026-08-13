@@ -5,7 +5,7 @@ response. Members of the public file reports from their phone; dispatchers triag
 assign response units; responders update status from the field; administrators manage
 users and produce reports.
 
-**Live URL:** _<!-- TODO: paste your Firebase Hosting URL here after deploying -->_
+**Live URL:** https://safe-circle-incident-reporting.web.app
 
 ---
 
